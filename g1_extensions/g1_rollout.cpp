@@ -502,14 +502,8 @@ void G1Rollout::build_observation(const mjModel* m, mjData* d, const double* com
     mju_rotVecQuat(base_lin_vel_body, base_lin_vel_world, invq);
     for (int i = 0; i < 3; i++) obs_out[off++] = static_cast<float>(base_lin_vel_body[i]);
 
-    // Base angular velocity in body frame (3)
-    double base_ang_vel_world[3];
-    for (int i = 0; i < 3; i++) {
-        base_ang_vel_world[i] = d->qvel[base_qvel_start + 3 + i];
-    }
-    double base_ang_vel_body[3];
-    mju_rotVecQuat(base_ang_vel_body, base_ang_vel_world, invq);
-    for (int i = 0; i < 3; i++) obs_out[off++] = static_cast<float>(base_ang_vel_body[i]);
+    // Base angular velocity in body frame (3). For a free joint, qvel[3:6] already is in the body frame.
+    for (int i = 0; i < 3; i++) obs_out[off++] = static_cast<float>(d->qvel[base_qvel_start + 3 + i]);
 
     // Projected gravity in body frame (3)
     double gvec[3] = {0.0, 0.0, -1.0};
@@ -660,14 +654,8 @@ py::array_t<float> SimG1(
     mju_rotVecQuat(base_lin_vel_body, base_lin_vel_world, invq);
     for (int i = 0; i < 3; i++) obs[off++] = static_cast<float>(base_lin_vel_body[i]);
 
-    // Base angular velocity in body frame (3)
-    double base_ang_vel_world[3];
-    for (int i = 0; i < 3; i++) {
-        base_ang_vel_world[i] = data->qvel[base_qvel_start + 3 + i];
-    }
-    double base_ang_vel_body[3];
-    mju_rotVecQuat(base_ang_vel_body, base_ang_vel_world, invq);
-    for (int i = 0; i < 3; i++) obs[off++] = static_cast<float>(base_ang_vel_body[i]);
+    // Base angular velocity in body frame (3). For a free joint, qvel[3:6] already is in the body frame.
+    for (int i = 0; i < 3; i++) obs[off++] = static_cast<float>(data->qvel[base_qvel_start + 3 + i]);
 
     // Projected gravity in body frame (3)
     double gvec[3] = {0.0, 0.0, -1.0};
